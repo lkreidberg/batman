@@ -33,6 +33,7 @@
     #define M_PI 3.14159265358979323846
 #endif
 
+#include "uniform_overlap.h"
 
 static PyObject *_uniform_ld(PyObject *self, PyObject *args)
 {
@@ -50,8 +51,6 @@ static PyObject *_uniform_ld(PyObject *self, PyObject *args)
 	double *f_array = PyArray_DATA(flux);
 	double *d_array = PyArray_DATA(ds);
 
-	if(fabs(p - 0.5) < 1.e-3) p = 0.5;
-
 	#if defined (_OPENMP) && !defined(_OPENACC)
 	omp_set_num_threads(nthreads);	//specifies number of threads (if OpenMP is supported)
 	#endif
@@ -63,17 +62,7 @@ static PyObject *_uniform_ld(PyObject *self, PyObject *args)
 	#endif
 	for(int i=0; i<dims[0]; i++)
 	{
-		double d = d_array[i]; 				// separation of centers
-		
-		if(d >= 1. + p) f_array[i] = 1.;		//no overlap
-		if(p >= 1. && d <= p - 1.) f_array[i] = 0.;	//total eclipse of the star
-		else if(d <= 1. - p) f_array[i] = 1. - p*p;	//planet is fully in transit
-		else						//planet is crossing the limb
-		{
-			double kap1=acos(fmin((1. - p*p + d*d)/2./d, 1.));
-			double kap0=acos(fmin((p*p + d*d - 1.)/2./p/d, 1.));
-			f_array[i] = 1. - (p*p*kap0 + kap1 - 0.5*sqrt(fmax(4.*d*d - pow(1. + d*d - p*p, 2.), 0.)))/M_PI;
-		}
+		f_array[i] = uniform_visibility(d_array[i], p, 0);
 	}
 
 	return PyArray_Return((PyArrayObject *)flux);
