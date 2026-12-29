@@ -214,6 +214,6 @@ For long exposure times, you may wish to calculate the average value of the ligh
 
 	m = batman.TransitModel(params, t, supersample_factor = 7, exp_time = 0.001)
 
-This example will return the average value of the light curve calculated from 7 evenly spaced samples over the duration of each 0.001-day exposure.  The ``exp_time`` parameter must have the same units as the array of observation times ``t``.
+This example will return the average value of the light curve calculated from 7 evenly spaced samples over the duration of each 0.001-day exposure (one sample at the center of each of 7 equal sub-intervals of the exposure).  The ``exp_time`` parameter must have the same units as the array of observation times ``t``.
 
 

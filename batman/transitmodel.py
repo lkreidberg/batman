@@ -161,8 +161,12 @@ class TransitModel(object):
             self.inverse = True
 
         if self.supersample_factor > 1:  # IJMC: now do it quicker, with no loops:
-            t_offsets = np.linspace(
-                -self.exp_time / 2.0, self.exp_time / 2.0, self.supersample_factor
+            # sample the midpoints of supersample_factor equal sub-intervals
+            # of the exposure, so that the equal-weight mean below is the
+            # midpoint rule for the exposure average
+            t_offsets = self.exp_time * (
+                (np.arange(self.supersample_factor) + 0.5) / self.supersample_factor
+                - 0.5
             )
             self.t_supersample = (t_offsets + self.t.reshape(self.t.size, 1)).flatten()
         else:
