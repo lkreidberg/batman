@@ -173,6 +173,8 @@ class TransitModel(object):
         else:
             self.transittype = 2
             params.t0 = self.get_t_conjunction(params)
+            self.t0 = params.t0
+            self._t0_from_t_secondary = True
 
         if fac != None:
             self.fac = fac
@@ -455,6 +457,21 @@ class TransitModel(object):
 
         >>> flux = m.light_curve(params)
         """
+        # for eclipses, t0 is derived from t_secondary, per, ecc and w; keep it
+        # up to date when any of these change, unless params.t0 was set directly
+        if self.transittype == 2:
+            if params.t_secondary != self.t_secondary:
+                self._t0_from_t_secondary = True
+            elif params.t0 != self.t0:
+                self._t0_from_t_secondary = False
+            if self._t0_from_t_secondary and (
+                params.t_secondary != self.t_secondary
+                or params.per != self.per
+                or params.ecc != self.ecc
+                or params.w != self.w
+            ):
+                params.t0 = self.get_t_conjunction(params)
+
         # recalculates rsky and fac if necessary
         if (
             params.t0 != self.t0
@@ -465,8 +482,6 @@ class TransitModel(object):
             or params.w != self.w
             or params.t_secondary != self.t_secondary
         ):
-            if self.transittype == 2 and params.t_secondary != self.t_secondary:
-                params.t0 = self.get_t_conjunction(params)
             self.ds = _rsky._rsky(
                 self.t_supersample,
                 params.t0,
